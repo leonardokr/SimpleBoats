@@ -4,8 +4,6 @@ import com.cruzer.simpleboats.SimpleBoats;
 import com.cruzer.simpleboats.config.SimpleBoatsConfigManagerServer;
 import com.cruzer.simpleboats.config.SimpleBoatsConfigSynced;
 import com.cruzer.simpleboats.registry.SimpleBoatsSounds;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -18,11 +16,8 @@ import java.util.function.Supplier;
 
 public class MotorboatEntity extends AbstractPoweredBoatEntity
 {
-    @Environment(EnvType.CLIENT)
     private float propellerAngle = 0f;
-    @Environment(EnvType.CLIENT)
     private float lastPropellerAngle = 0f;
-    @Environment(EnvType.CLIENT)
     private float propDirYaw = 0f;
 
     private static final float THROTTLE_RATE = 0.03f;
@@ -83,7 +78,6 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
             this.deltaRotation += turnStrength;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     protected void clientVisualTick(float powerLevel) {
         calculatePropellerRotation(powerLevel);
@@ -105,7 +99,7 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
             this.level().playSound(
                     null,
                     (float) enginePos.x, (float) enginePos.y, (float) enginePos.z,
-                    SimpleBoatsSounds.BOAT_MOTOR_START,
+                    SimpleBoatsSounds.BOAT_MOTOR_START.get(),
                     getSoundSource(),
                     0.8f,
                     1.0f
@@ -115,20 +109,17 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
         super.addPassenger(passenger);
     }
 
-    @Environment(EnvType.CLIENT)
     public float[] getPropellerAngle()
     {
         return new float[]{propellerAngle, lastPropellerAngle};
     }
 
-    @Environment(EnvType.CLIENT)
     public void tickPropellerEffects()
     {
         if (this.isInWater() && getPowerLevel() > 0.05f)
             spawnPropellerBubbles();
     }
 
-    @Environment(EnvType.CLIENT)
     private void calculatePropellerRotation(float throttle)
     {
         lastPropellerAngle = propellerAngle;
@@ -136,7 +127,6 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
         propellerAngle %= (float)(2 * Math.PI);
     }
 
-    @Environment(EnvType.CLIENT)
     public void spawnPropellerBubbles() {
         Level world = this.level();
         Vec3 pos = getPropellerWorldPos();
@@ -179,7 +169,6 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
         }
     }
 
-    @Environment(EnvType.CLIENT)
     private Vec3 getPropellerWorldPos() {
         float axisBackOffset = -2.9f;
         float spawnBackOffset = -3.45f;
@@ -203,7 +192,6 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
         return new Vec3(pivotX + worldX, pivotY, pivotZ + worldZ);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getPropDirYaw()
     {
         float targetYaw = 0f;

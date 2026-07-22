@@ -3,54 +3,47 @@ package com.cruzer.simpleboats.registry;
 import com.cruzer.simpleboats.SimpleBoats;
 import com.cruzer.simpleboats.item.MotorboatItem;
 import com.cruzer.simpleboats.item.SailboatItem;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Function;
 
 public class SimpleBoatsItems
 {
-    public static final Item BOAT_PROPELLER = register("boat_propeller");
-    public static final Item OUTBOARD_MOTOR = register("outboard_motor");
-    public static final Item BOAT_SAIL = register("boat_sail");
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SimpleBoats.MOD_ID);
 
-    public static final Map<SimpleBoatsTypes, Item> MOTORBOAT_ITEMS = new HashMap<>();
-    public static final Map<SimpleBoatsTypes, Item> SAILBOAT_ITEMS = new HashMap<>();
+    public static final DeferredItem<Item> BOAT_PROPELLER = ITEMS.registerSimpleItem("boat_propeller");
+    public static final DeferredItem<Item> OUTBOARD_MOTOR = ITEMS.registerSimpleItem("outboard_motor");
+    public static final DeferredItem<Item> BOAT_SAIL = ITEMS.registerSimpleItem("boat_sail");
 
-    public static void initialize()
+    public static final Map<SimpleBoatsTypes, DeferredItem<Item>> MOTORBOAT_ITEMS = new HashMap<>();
+    public static final Map<SimpleBoatsTypes, DeferredItem<Item>> SAILBOAT_ITEMS = new HashMap<>();
+
+    public static void register(IEventBus modEventBus)
     {
         registerMotorboats();
         registerSailboats();
-
-        addToItemGroup(BOAT_PROPELLER, CreativeModeTabs.INGREDIENTS);
-        addToItemGroup(OUTBOARD_MOTOR, CreativeModeTabs.INGREDIENTS);
-        addToItemGroup(BOAT_SAIL, CreativeModeTabs.INGREDIENTS);
+        ITEMS.register(modEventBus);
     }
 
     private static void registerMotorboats()
     {
         for (SimpleBoatsTypes type : SimpleBoatsTypes.values())
         {
-            Item item = register(
-                    keyOf(type.getName() + "_motorboat"),
+            DeferredItem<Item> item = ITEMS.registerItem(
+                    type.getName() + "_motorboat",
                     settings -> new MotorboatItem(
                             SimpleBoatsEntities.MOTORBOAT_TYPES.get(type),
                             settings
                     ),
-                    new Item.Properties().stacksTo(1)
+                    properties -> properties.stacksTo(1)
             );
 
             MOTORBOAT_ITEMS.put(type, item);
-            addToItemGroup(item, CreativeModeTabs.TOOLS_AND_UTILITIES);
         }
     }
 
@@ -58,44 +51,34 @@ public class SimpleBoatsItems
     {
         for (SimpleBoatsTypes type : SimpleBoatsTypes.values())
         {
-            Item item = register(
-                    keyOf(type.getName() + "_sailboat"),
+            DeferredItem<Item> item = ITEMS.registerItem(
+                    type.getName() + "_sailboat",
                     settings -> new SailboatItem(
                             SimpleBoatsEntities.SAILBOAT_TYPES.get(type),
                             settings
                     ),
-                    new Item.Properties().stacksTo(1)
+                    properties -> properties.stacksTo(1)
             );
 
             SAILBOAT_ITEMS.put(type, item);
-            addToItemGroup(item, CreativeModeTabs.TOOLS_AND_UTILITIES);
         }
     }
 
-    private static void addToItemGroup(Item item, ResourceKey<CreativeModeTab> group)
+    public static void addCreativeTabContents(BuildCreativeModeTabContentsEvent event)
     {
-        CreativeModeTabEvents.modifyOutputEvent(group)
-                .register((itemGroup) -> itemGroup.accept(item));
-    }
-
-    private static ResourceKey<Item> keyOf(String id)
-    {
-        return ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SimpleBoats.MOD_ID, id));
-    }
-
-    private static Item register(String id)
-    {
-        return register(keyOf(id), Item::new, new Item.Properties());
-    }
-
-    private static Item register(ResourceKey<Item> key, Function<Item.Properties, Item> factory, Item.Properties settings)
-    {
-        Item item = factory.apply(settings.setId(key));
-        if (item instanceof BlockItem blockItem)
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS)
         {
-            blockItem.registerBlocks(Item.BY_BLOCK, item);
+            event.accept(BOAT_PROPELLER.get());
+            event.accept(OUTBOARD_MOTOR.get());
+            event.accept(BOAT_SAIL.get());
         }
-
-        return Registry.register(BuiltInRegistries.ITEM, key, item);
+        else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES)
+        {
+            for (SimpleBoatsTypes type : SimpleBoatsTypes.values())
+            {
+                event.accept(MOTORBOAT_ITEMS.get(type).get());
+                event.accept(SAILBOAT_ITEMS.get(type).get());
+            }
+        }
     }
 }

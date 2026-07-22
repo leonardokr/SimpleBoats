@@ -1,9 +1,10 @@
 package com.cruzer.simpleboats.client.model;
 
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import java.util.function.Supplier;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 
 public record ModelLayerEntry(
         ModelLayerLocation layer,
-        ModelLayerRegistry.TexturedLayerDefinitionProvider provider
+        Supplier<LayerDefinition> provider
 ) {}

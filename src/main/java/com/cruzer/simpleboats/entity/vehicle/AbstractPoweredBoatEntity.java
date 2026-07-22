@@ -1,7 +1,5 @@
 package com.cruzer.simpleboats.entity.vehicle;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -211,7 +209,6 @@ public abstract class AbstractPoweredBoatEntity extends Boat
         setPowerLevel(0.0f);
     }
 
-    @Environment(EnvType.CLIENT)
     protected void clientVisualTick(float powerLevel)
     {
         // Client-side visual effects can be implemented in subclasses

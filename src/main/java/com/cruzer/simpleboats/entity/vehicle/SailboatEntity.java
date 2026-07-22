@@ -1,7 +1,5 @@
 package com.cruzer.simpleboats.entity.vehicle;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -19,7 +17,6 @@ public class SailboatEntity extends AbstractPoweredBoatEntity
     private static float maxTurn = 0.3f;
     private static float minTurn = 0.05f;
 
-    @Environment(EnvType.CLIENT)
     private float tillerYaw = 0f;
 
     public SailboatEntity(EntityType<? extends SailboatEntity> entityType, Level world, Supplier<Item> supplier) {
@@ -85,7 +82,6 @@ public class SailboatEntity extends AbstractPoweredBoatEntity
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public float getTillerYaw()
     {
         float targetYaw = 0f;

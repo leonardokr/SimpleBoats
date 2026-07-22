@@ -1,7 +1,7 @@
 package com.cruzer.simpleboats.client.config;
 
 import com.cruzer.simpleboats.SimpleBoats;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLPaths;
 import org.spongepowered.include.com.google.gson.Gson;
 import org.spongepowered.include.com.google.gson.GsonBuilder;
 
@@ -17,8 +17,7 @@ public class SimpleBoatsConfigManagerClient
             .create();
 
     private static final Path CONFIG_PATH =
-            FabricLoader.getInstance()
-                    .getConfigDir()
+            FMLPaths.CONFIGDIR.get()
                     .resolve("simpleboats-client.json");
 
     public static SimpleBoatsConfigClient CONFIG = new SimpleBoatsConfigClient();

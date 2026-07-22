@@ -8,7 +8,7 @@ import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.FloatSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -41,7 +41,7 @@ public class SimpleBoatsConfigScreen
 
                     if (isInGame())
                     {
-                        ClientPlayNetworking.send(
+                        ClientPacketDistributor.sendToServer(
                                 new SimpleBoatsConfigEditPacket(
                                         SimpleBoatsConfigSynced.motorboatThrustFactor,
                                         SimpleBoatsConfigSynced.sailboatThrustFactor,

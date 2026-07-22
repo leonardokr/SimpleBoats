@@ -2,18 +2,15 @@ package com.cruzer.simpleboats.client.sound;
 
 import com.cruzer.simpleboats.entity.vehicle.MotorboatEntity;
 import com.cruzer.simpleboats.registry.SimpleBoatsSounds;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-@Environment(EnvType.CLIENT)
 public class MotorboatEngineSoundInstance extends AbstractPoweredBoatSoundInstance
 {
     public MotorboatEngineSoundInstance(MotorboatEntity boat)
     {
         super(
-                boat, SimpleBoatsSounds.BOAT_MOTOR
+                boat, SimpleBoatsSounds.BOAT_MOTOR.get()
         );
     }
 

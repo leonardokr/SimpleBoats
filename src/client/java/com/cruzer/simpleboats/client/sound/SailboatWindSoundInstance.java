@@ -2,12 +2,9 @@ package com.cruzer.simpleboats.client.sound;
 
 import com.cruzer.simpleboats.entity.vehicle.SailboatEntity;
 import com.cruzer.simpleboats.registry.SimpleBoatsSounds;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-@Environment(EnvType.CLIENT)
 public class SailboatWindSoundInstance extends AbstractPoweredBoatSoundInstance
 {
     private Vec3 lastPos;
@@ -16,7 +13,7 @@ public class SailboatWindSoundInstance extends AbstractPoweredBoatSoundInstance
     public SailboatWindSoundInstance(SailboatEntity boat)
     {
         super(
-                boat, SimpleBoatsSounds.BOAT_SAIL
+                boat, SimpleBoatsSounds.BOAT_SAIL.get()
         );
     }
 

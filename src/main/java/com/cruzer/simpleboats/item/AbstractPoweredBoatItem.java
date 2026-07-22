@@ -1,6 +1,7 @@
 package com.cruzer.simpleboats.item;
 
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -22,11 +23,11 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractPoweredBoatItem extends Item
 {
-    protected final EntityType<? extends AbstractBoat> boatEntityType;
+    protected final Supplier<? extends EntityType<? extends AbstractBoat>> boatEntityTypeSupplier;
 
-    public AbstractPoweredBoatItem(EntityType<? extends AbstractBoat> type, Properties settings) {
+    public AbstractPoweredBoatItem(Supplier<? extends EntityType<? extends AbstractBoat>> typeSupplier, Properties settings) {
         super(settings);
-        this.boatEntityType = type;
+        this.boatEntityTypeSupplier = typeSupplier;
     }
 
     @Override
@@ -78,7 +79,7 @@ public abstract class AbstractPoweredBoatItem extends Item
 
     private AbstractBoat createBoat(Level world, HitResult hit, ItemStack stack, Player player) {
 
-        AbstractBoat boat = this.boatEntityType.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
+        AbstractBoat boat = this.boatEntityTypeSupplier.get().create(world, EntitySpawnReason.SPAWN_ITEM_USE);
 
         if (boat != null) {
             Vec3 pos = hit.getLocation();

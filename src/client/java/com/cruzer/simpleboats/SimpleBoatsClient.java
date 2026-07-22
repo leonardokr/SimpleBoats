@@ -12,64 +12,66 @@ import com.cruzer.simpleboats.entity.vehicle.MotorboatEntity;
 import com.cruzer.simpleboats.entity.vehicle.SailboatEntity;
 import com.cruzer.simpleboats.registry.SimpleBoatsTypes;
 import com.cruzer.simpleboats.network.SimpleBoatsControlPacket;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
-public class SimpleBoatsClient implements ClientModInitializer
+public class SimpleBoatsClient
 {
-    /*public static KeyBinding ACCELERATE;
-    public static KeyBinding DECELERATE;
-    private static final KeyBinding.Category SIMPLEBOATS_KEYBIND_CATEGORY =
-            KeyBinding.Category.create(Identifier.of(SimpleBoats.MOD_ID));*/
-
     private static final String TEXTURE_DIR = "textures/entity/generic_boat/";
 
     private static boolean throttleLastUp;
     private static boolean throttleLastDown;
 
-    @Override
-    public void onInitializeClient()
-    {
-        // Register all model layers
-        SimpleBoatsModelLayers.ALL.forEach(entry ->
-                ModelLayerRegistry.registerModelLayer(
-                        entry.layer(),
-                        entry.provider()
-                )
-        );
-
-        // Register boats entity renderers for all wood variants
-        for (SimpleBoatsTypes type : SimpleBoatsTypes.values())
-        {
-            EntityType<MotorboatEntity> mbEntityType =
-                    SimpleBoatsEntities.MOTORBOAT_TYPES.get(type);
-            EntityType<SailboatEntity> sbEntityType =
-                    SimpleBoatsEntities.SAILBOAT_TYPES.get(type);
-
-            Identifier baseTexture = Identifier.fromNamespaceAndPath(SimpleBoats.MOD_ID,
-                    TEXTURE_DIR + type.getName() + "_simpleboat.png");
-
-            EntityRenderers.register(
-                    mbEntityType,
-                    ctx -> new MotorboatRenderer(ctx, baseTexture)
-            );
-
-            EntityRenderers.register(
-                    sbEntityType,
-                    ctx -> new SailboatRenderer(ctx, baseTexture)
+    @EventBusSubscriber(modid = SimpleBoats.MOD_ID, value = Dist.CLIENT)
+    public static class ModEvents {
+        @SubscribeEvent
+        public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            SimpleBoatsModelLayers.ALL.forEach(entry ->
+                    event.registerLayerDefinition(
+                            entry.layer(),
+                            entry.provider()
+                    )
             );
         }
 
-        ClientTickEvents.END_CLIENT_TICK.register(client ->
-        {
+        @SubscribeEvent
+        public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            for (SimpleBoatsTypes type : SimpleBoatsTypes.values())
+            {
+                EntityType<MotorboatEntity> mbEntityType =
+                        SimpleBoatsEntities.MOTORBOAT_TYPES.get(type).get();
+                EntityType<SailboatEntity> sbEntityType =
+                        SimpleBoatsEntities.SAILBOAT_TYPES.get(type).get();
+
+                Identifier baseTexture = Identifier.fromNamespaceAndPath(SimpleBoats.MOD_ID,
+                        TEXTURE_DIR + type.getName() + "_simpleboat.png");
+
+                event.registerEntityRenderer(
+                        mbEntityType,
+                        ctx -> new MotorboatRenderer(ctx, baseTexture)
+                );
+
+                event.registerEntityRenderer(
+                        sbEntityType,
+                        ctx -> new SailboatRenderer(ctx, baseTexture)
+                );
+            }
+        }
+    }
+
+    @EventBusSubscriber(modid = SimpleBoats.MOD_ID, value = Dist.CLIENT)
+    public static class GameEvents {
+        @SubscribeEvent
+        public static void onClientTick(ClientTickEvent.Post event) {
+            Minecraft client = Minecraft.getInstance();
             if (client.player == null) return;
 
             if (!(client.player.getVehicle() instanceof AbstractBoat)) return;
@@ -82,27 +84,11 @@ public class SimpleBoatsClient implements ClientModInitializer
             throttleLastUp = up;
             throttleLastDown = down;
 
-            ClientPlayNetworking.send(new SimpleBoatsControlPacket(up, down));
-        });
+            ClientPacketDistributor.sendToServer(new SimpleBoatsControlPacket(up, down));
+        }
+    }
 
-        ClientPlayNetworking.registerGlobalReceiver(
-                SimpleBoatsConfigSyncPacket.ID,
-                (payload, context) ->
-                        context.client().execute(() ->
-                        {
-                            SimpleBoatsConfigSynced.motorboatThrustFactor = payload.motorboatThrustFactor();
-                            SimpleBoatsConfigSynced.sailboatThrustFactor = payload.sailboatThrustFactor();
-                            SimpleBoatsConfigSynced.motorboatTurnRate = payload.motorboatTurnRate();
-                            SimpleBoatsConfigSynced.sailboatMaxTurnRate = payload.sailboatMaxTurnRate();
-                            SimpleBoatsConfigSynced.sailboatMinTurnRate = payload.sailboatMinTurnRate();
-                            SimpleBoatsConfigSynced.canEditConfig = payload.canEditConfig();
-
-                            MotorboatEntity.updateThrustValues(SimpleBoatsConfigSynced.motorboatThrustFactor);
-                            MotorboatEntity.updateTurnRate(SimpleBoatsConfigSynced.motorboatTurnRate);
-                            SailboatEntity.updateThrustValues(SimpleBoatsConfigSynced.sailboatThrustFactor);
-                            SailboatEntity.updateTurnRate(SimpleBoatsConfigSynced.sailboatMaxTurnRate, SimpleBoatsConfigSynced.sailboatMinTurnRate);
-                        })
-        );
+    public static void initialize() {
         SimpleBoatsConfigManagerClient.load();
     }
 }
