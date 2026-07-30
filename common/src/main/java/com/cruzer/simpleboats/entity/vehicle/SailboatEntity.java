@@ -106,14 +106,45 @@ public class SailboatEntity extends AbstractPoweredBoatEntity
     @Override
     protected BoatPartEntity[] createParts() {
         BoatPartEntity mast = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
-        mast.setRelativeDetails(0.0f, 1.2f, 0.0f, 1.2f, 3.5f);
+        mast.setRelativeDetails(
+                BoatHitboxConfig.SAILBOAT_MAST_X,
+                BoatHitboxConfig.SAILBOAT_MAST_Y,
+                BoatHitboxConfig.SAILBOAT_MAST_Z,
+                BoatHitboxConfig.SAILBOAT_MAST_WIDTH,
+                BoatHitboxConfig.SAILBOAT_MAST_HEIGHT,
+                BoatHitboxConfig.SAILBOAT_MAST_COLLIDABLE
+        );
+
+        BoatPartEntity sail = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        sail.setRelativeDetails(
+                BoatHitboxConfig.SAILBOAT_SAIL_X,
+                BoatHitboxConfig.SAILBOAT_SAIL_Y,
+                BoatHitboxConfig.SAILBOAT_SAIL_Z,
+                BoatHitboxConfig.SAILBOAT_SAIL_WIDTH,
+                BoatHitboxConfig.SAILBOAT_SAIL_HEIGHT,
+                BoatHitboxConfig.SAILBOAT_SAIL_COLLIDABLE
+        );
 
         BoatPartEntity bow = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
-        bow.setRelativeDetails(0.0f, 0.0f, 1.8f, 1.2f, 0.6f);
+        bow.setRelativeDetails(
+                BoatHitboxConfig.SAILBOAT_BOW_X,
+                BoatHitboxConfig.SAILBOAT_BOW_Y,
+                BoatHitboxConfig.SAILBOAT_BOW_Z,
+                BoatHitboxConfig.SAILBOAT_BOW_WIDTH,
+                BoatHitboxConfig.SAILBOAT_BOW_HEIGHT,
+                BoatHitboxConfig.SAILBOAT_BOW_COLLIDABLE
+        );
 
         BoatPartEntity stern = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
-        stern.setRelativeDetails(0.0f, 0.0f, -1.8f, 1.2f, 0.6f);
+        stern.setRelativeDetails(
+                BoatHitboxConfig.SAILBOAT_STERN_X,
+                BoatHitboxConfig.SAILBOAT_STERN_Y,
+                BoatHitboxConfig.SAILBOAT_STERN_Z,
+                BoatHitboxConfig.SAILBOAT_STERN_WIDTH,
+                BoatHitboxConfig.SAILBOAT_STERN_HEIGHT,
+                BoatHitboxConfig.SAILBOAT_STERN_COLLIDABLE
+        );
 
-        return new BoatPartEntity[]{mast, bow, stern};
+        return new BoatPartEntity[]{mast, sail, bow, stern};
     }
 }

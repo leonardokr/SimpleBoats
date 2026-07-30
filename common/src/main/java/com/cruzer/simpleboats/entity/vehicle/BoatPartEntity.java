@@ -16,7 +16,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import java.util.List;
 
 public class BoatPartEntity extends Entity {
     private static final EntityDataAccessor<Integer> PARENT_ID = SynchedEntityData.defineId(BoatPartEntity.class,
@@ -31,6 +30,8 @@ public class BoatPartEntity extends Entity {
             EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> PART_HEIGHT = SynchedEntityData.defineId(BoatPartEntity.class,
             EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> IS_COLLIDABLE = SynchedEntityData.defineId(BoatPartEntity.class,
+            EntityDataSerializers.BOOLEAN);
 
     private EntityDimensions dimensions = EntityDimensions.scalable(1.0f, 1.0f);
 
@@ -57,6 +58,7 @@ public class BoatPartEntity extends Entity {
         builder.define(RELATIVE_Z, 0.0f);
         builder.define(PART_WIDTH, 1.0f);
         builder.define(PART_HEIGHT, 1.0f);
+        builder.define(IS_COLLIDABLE, false);
     }
 
     /**
@@ -103,20 +105,22 @@ public class BoatPartEntity extends Entity {
     }
 
     /**
-     * Sets the relative offset and dimensions of this part.
+     * Sets the relative offset, dimensions and collision state of this part.
      *
-     * @param x      the relative X offset
-     * @param y      the relative Y offset
-     * @param z      the relative Z offset
-     * @param width  the width of the part
-     * @param height the height of the part
+     * @param x          the relative X offset
+     * @param y          the relative Y offset
+     * @param z          the relative Z offset
+     * @param width      the width of the part
+     * @param height     the height of the part
+     * @param collidable whether the part blocks physical movement
      */
-    public void setRelativeDetails(float x, float y, float z, float width, float height) {
+    public void setRelativeDetails(float x, float y, float z, float width, float height, boolean collidable) {
         this.entityData.set(RELATIVE_X, x);
         this.entityData.set(RELATIVE_Y, y);
         this.entityData.set(RELATIVE_Z, z);
         this.entityData.set(PART_WIDTH, width);
         this.entityData.set(PART_HEIGHT, height);
+        this.entityData.set(IS_COLLIDABLE, collidable);
         updateDimensions();
     }
 
@@ -158,7 +162,7 @@ public class BoatPartEntity extends Entity {
      */
     @Override
     public boolean canBeCollidedWith(Entity entity) {
-        return true;
+        return this.entityData.get(IS_COLLIDABLE);
     }
 
     /**
@@ -169,7 +173,7 @@ public class BoatPartEntity extends Entity {
      */
     @Override
     public boolean canCollideWith(Entity entity) {
-        return true;
+        return this.entityData.get(IS_COLLIDABLE);
     }
 
     /**

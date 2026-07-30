@@ -216,10 +216,24 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
     @Override
     protected BoatPartEntity[] createParts() {
         BoatPartEntity bow = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
-        bow.setRelativeDetails(0.0f, 0.0f, 1.8f, 1.2f, 0.6f);
+        bow.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_BOW_X,
+                BoatHitboxConfig.MOTORBOAT_BOW_Y,
+                BoatHitboxConfig.MOTORBOAT_BOW_Z,
+                BoatHitboxConfig.MOTORBOAT_BOW_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_BOW_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_BOW_COLLIDABLE
+        );
 
         BoatPartEntity stern = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
-        stern.setRelativeDetails(0.0f, 0.0f, -1.8f, 1.2f, 0.6f);
+        stern.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_STERN_X,
+                BoatHitboxConfig.MOTORBOAT_STERN_Y,
+                BoatHitboxConfig.MOTORBOAT_STERN_Z,
+                BoatHitboxConfig.MOTORBOAT_STERN_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_STERN_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_STERN_COLLIDABLE
+        );
 
         return new BoatPartEntity[]{bow, stern};
     }

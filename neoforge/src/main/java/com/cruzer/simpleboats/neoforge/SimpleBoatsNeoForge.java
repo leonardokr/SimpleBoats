@@ -5,6 +5,7 @@ import com.cruzer.simpleboats.SimpleBoatsPlatform;
 import com.cruzer.simpleboats.SimpleBoatsClient;
 import com.cruzer.simpleboats.config.SimpleBoatsConfigManagerServer;
 import com.cruzer.simpleboats.entity.vehicle.AbstractPoweredBoatEntity;
+import com.cruzer.simpleboats.entity.vehicle.BoatHitboxConfig;
 import com.cruzer.simpleboats.entity.vehicle.BoatPartEntity;
 import com.cruzer.simpleboats.entity.vehicle.MotorboatEntity;
 import com.cruzer.simpleboats.entity.vehicle.SailboatEntity;
@@ -120,7 +121,7 @@ public class SimpleBoatsNeoForge {
             Supplier<Item> mbItemSupplier = () -> SimpleBoatsItems.MOTORBOAT_ITEMS.get(type).get();
             DeferredHolder<EntityType<?>, EntityType<MotorboatEntity>> mbType = ENTITIES.register(name + "_motorboat", (key) ->
                     EntityType.Builder.of(getFactory(MotorboatEntity::new, mbItemSupplier), MobCategory.MISC)
-                            .sized(4.4f, 0.675f)
+                            .sized(BoatHitboxConfig.MOTORBOAT_MAIN_WIDTH, BoatHitboxConfig.MOTORBOAT_MAIN_HEIGHT)
                             .clientTrackingRange(80)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key))
             );
@@ -129,7 +130,7 @@ public class SimpleBoatsNeoForge {
             Supplier<Item> sbItemSupplier = () -> SimpleBoatsItems.SAILBOAT_ITEMS.get(type).get();
             DeferredHolder<EntityType<?>, EntityType<SailboatEntity>> sbType = ENTITIES.register(name + "_sailboat", (key) ->
                     EntityType.Builder.of(getFactory(SailboatEntity::new, sbItemSupplier), MobCategory.MISC)
-                            .sized(4.4f, 0.675f)
+                            .sized(BoatHitboxConfig.SAILBOAT_MAIN_WIDTH, BoatHitboxConfig.SAILBOAT_MAIN_HEIGHT)
                             .clientTrackingRange(80)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key))
             );

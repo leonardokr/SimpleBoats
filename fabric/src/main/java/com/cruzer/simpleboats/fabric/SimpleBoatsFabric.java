@@ -4,6 +4,7 @@ import com.cruzer.simpleboats.SimpleBoats;
 import com.cruzer.simpleboats.SimpleBoatsPlatform;
 import com.cruzer.simpleboats.config.SimpleBoatsConfigManagerServer;
 import com.cruzer.simpleboats.entity.vehicle.AbstractPoweredBoatEntity;
+import com.cruzer.simpleboats.entity.vehicle.BoatHitboxConfig;
 import com.cruzer.simpleboats.entity.vehicle.BoatPartEntity;
 import com.cruzer.simpleboats.entity.vehicle.MotorboatEntity;
 import com.cruzer.simpleboats.entity.vehicle.SailboatEntity;
@@ -108,7 +109,7 @@ public class SimpleBoatsFabric implements ModInitializer {
             Supplier<Item> mbItemSupplier = () -> SimpleBoatsItems.MOTORBOAT_ITEMS.get(type).get();
             EntityType<MotorboatEntity> mbType = Registry.register(BuiltInRegistries.ENTITY_TYPE, mbKey,
                     EntityType.Builder.of(getFactory(MotorboatEntity::new, mbItemSupplier), MobCategory.MISC)
-                            .sized(4.4f, 0.675f)
+                            .sized(BoatHitboxConfig.MOTORBOAT_MAIN_WIDTH, BoatHitboxConfig.MOTORBOAT_MAIN_HEIGHT)
                             .clientTrackingRange(80)
                             .build(mbKey)
             );
@@ -118,7 +119,7 @@ public class SimpleBoatsFabric implements ModInitializer {
             Supplier<Item> sbItemSupplier = () -> SimpleBoatsItems.SAILBOAT_ITEMS.get(type).get();
             EntityType<SailboatEntity> sbType = Registry.register(BuiltInRegistries.ENTITY_TYPE, sbKey,
                     EntityType.Builder.of(getFactory(SailboatEntity::new, sbItemSupplier), MobCategory.MISC)
-                            .sized(4.4f, 0.675f)
+                            .sized(BoatHitboxConfig.SAILBOAT_MAIN_WIDTH, BoatHitboxConfig.SAILBOAT_MAIN_HEIGHT)
                             .clientTrackingRange(80)
                             .build(sbKey)
             );
