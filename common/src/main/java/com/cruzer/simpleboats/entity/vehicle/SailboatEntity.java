@@ -4,6 +4,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import com.cruzer.simpleboats.registry.SimpleBoatsEntities;
 import java.util.function.Supplier;
 
 public class SailboatEntity extends AbstractPoweredBoatEntity
@@ -95,5 +96,24 @@ public class SailboatEntity extends AbstractPoweredBoatEntity
         tillerYaw += (targetYaw - tillerYaw) * ease;
 
         return tillerYaw;
+    }
+
+    /**
+     * Creates the sub-hitbox part entities for the sailboat.
+     *
+     * @return the array of sailboat part entities
+     */
+    @Override
+    protected BoatPartEntity[] createParts() {
+        BoatPartEntity mast = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        mast.setRelativeDetails(0.0f, 1.2f, 0.0f, 1.2f, 3.5f);
+
+        BoatPartEntity bow = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        bow.setRelativeDetails(0.0f, 0.0f, 1.8f, 1.2f, 0.6f);
+
+        BoatPartEntity stern = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        stern.setRelativeDetails(0.0f, 0.0f, -1.8f, 1.2f, 0.6f);
+
+        return new BoatPartEntity[]{mast, bow, stern};
     }
 }

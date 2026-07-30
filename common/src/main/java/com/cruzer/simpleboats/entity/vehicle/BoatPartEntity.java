@@ -8,16 +8,31 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import java.util.List;
 
 public class BoatPartEntity extends Entity {
     private static final EntityDataAccessor<Integer> PARENT_ID = SynchedEntityData.defineId(BoatPartEntity.class,
             EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> RELATIVE_X = SynchedEntityData.defineId(BoatPartEntity.class,
+            EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> RELATIVE_Y = SynchedEntityData.defineId(BoatPartEntity.class,
+            EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> RELATIVE_Z = SynchedEntityData.defineId(BoatPartEntity.class,
+            EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> PART_WIDTH = SynchedEntityData.defineId(BoatPartEntity.class,
+            EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> PART_HEIGHT = SynchedEntityData.defineId(BoatPartEntity.class,
+            EntityDataSerializers.FLOAT);
+
+    private EntityDimensions dimensions = EntityDimensions.scalable(1.0f, 1.0f);
 
     /**
      * Constructs a new BoatPartEntity.
@@ -37,6 +52,11 @@ public class BoatPartEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(PARENT_ID, -1);
+        builder.define(RELATIVE_X, 0.0f);
+        builder.define(RELATIVE_Y, 0.0f);
+        builder.define(RELATIVE_Z, 0.0f);
+        builder.define(PART_WIDTH, 1.0f);
+        builder.define(PART_HEIGHT, 1.0f);
     }
 
     /**
@@ -55,6 +75,60 @@ public class BoatPartEntity extends Entity {
      */
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
+    }
+
+    /**
+     * Called when a synchronized data parameter is updated.
+     *
+     * @param accessor the updated data accessor
+     */
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (PART_WIDTH.equals(accessor) || PART_HEIGHT.equals(accessor)) {
+            updateDimensions();
+        }
+    }
+
+    /**
+     * Updates the entity dimensions based on the synchronized data.
+     */
+    private void updateDimensions() {
+        float width = this.entityData.get(PART_WIDTH);
+        float height = this.entityData.get(PART_HEIGHT);
+        if (width > 0.0f && height > 0.0f) {
+            this.dimensions = EntityDimensions.scalable(width, height);
+            this.refreshDimensions();
+        }
+    }
+
+    /**
+     * Sets the relative offset and dimensions of this part.
+     *
+     * @param x      the relative X offset
+     * @param y      the relative Y offset
+     * @param z      the relative Z offset
+     * @param width  the width of the part
+     * @param height the height of the part
+     */
+    public void setRelativeDetails(float x, float y, float z, float width, float height) {
+        this.entityData.set(RELATIVE_X, x);
+        this.entityData.set(RELATIVE_Y, y);
+        this.entityData.set(RELATIVE_Z, z);
+        this.entityData.set(PART_WIDTH, width);
+        this.entityData.set(PART_HEIGHT, height);
+        updateDimensions();
+    }
+
+    /**
+     * Retrieves the dimensions of this entity for the given pose.
+     *
+     * @param pose the entity pose
+     * @return the dimensions of the entity
+     */
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.dimensions;
     }
 
     /**
@@ -109,6 +183,16 @@ public class BoatPartEntity extends Entity {
     }
 
     /**
+     * Checks if this entity should be saved to the level data.
+     *
+     * @return false to prevent saving parts independently
+     */
+    @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    /**
      * Forwards server-side damage taken by this part to its parent entity.
      *
      * @param level  the server level
@@ -154,5 +238,31 @@ public class BoatPartEntity extends Entity {
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 vec) {
         Entity parent = getParent();
         return parent != null ? parent.interact(player, hand, vec) : InteractionResult.PASS;
+    }
+
+    /**
+     * Ticks this entity, updating its position relative to its parent.
+     */
+    @Override
+    public void tick() {
+        super.tick();
+
+        Entity parent = getParent();
+        if (parent == null || parent.isRemoved()) {
+            if (!this.level().isClientSide()) {
+                this.discard();
+            }
+            return;
+        }
+
+        float yawRad = parent.getYRot() * ((float) Math.PI / 180F);
+        double localX = this.entityData.get(RELATIVE_X);
+        double localY = this.entityData.get(RELATIVE_Y);
+        double localZ = this.entityData.get(RELATIVE_Z);
+
+        double worldX = localX * Math.cos(yawRad) - localZ * Math.sin(yawRad);
+        double worldZ = localX * Math.sin(yawRad) + localZ * Math.cos(yawRad);
+
+        this.setPos(parent.getX() + worldX, parent.getY() + localY, parent.getZ() + worldZ);
     }
 }

@@ -5,6 +5,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -26,6 +27,9 @@ public abstract class AbstractPoweredBoatEntity extends Boat
 
     protected boolean leftInput;
     protected boolean rightInput;
+
+    protected BoatPartEntity[] parts = new BoatPartEntity[0];
+    private boolean partsInitialized = false;
 
     protected static final float DRAG_COMPENSATOR = 0.9f;
 
@@ -174,6 +178,11 @@ public abstract class AbstractPoweredBoatEntity extends Boat
     @Override
     public void tick()
     {
+        if (!this.level().isClientSide() && !partsInitialized) {
+            initializeParts();
+            partsInitialized = true;
+        }
+
         boolean canUpdateMovement = this.isLocalInstanceAuthoritative();
         boolean isServer = !this.level().isClientSide();
         boolean hasDriver = this.getControllingPassenger() instanceof Player;
@@ -218,4 +227,37 @@ public abstract class AbstractPoweredBoatEntity extends Boat
     protected abstract float getPowerThrust();
     protected abstract float getMinPowerLevel();
     protected abstract int getPoweredBoatMaxPax();
+
+    /**
+     * Initializes the sub-hitbox part entities.
+     */
+    protected void initializeParts() {
+        parts = createParts();
+        for (BoatPartEntity part : parts) {
+            part.setParent(this);
+            this.level().addFreshEntity(part);
+        }
+    }
+
+    /**
+     * Creates the array of parts for this boat.
+     *
+     * @return the array of boat part entities
+     */
+    protected BoatPartEntity[] createParts() {
+        return new BoatPartEntity[0];
+    }
+
+    /**
+     * Removes the entity from the level and discards all sub-parts.
+     *
+     * @param reason the reason for removal
+     */
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        for (BoatPartEntity part : parts) {
+            part.discard();
+        }
+    }
 }

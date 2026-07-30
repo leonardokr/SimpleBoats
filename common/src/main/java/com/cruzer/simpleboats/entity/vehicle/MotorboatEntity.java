@@ -4,6 +4,7 @@ import com.cruzer.simpleboats.SimpleBoats;
 import com.cruzer.simpleboats.config.SimpleBoatsConfigManagerServer;
 import com.cruzer.simpleboats.config.SimpleBoatsConfigSynced;
 import com.cruzer.simpleboats.registry.SimpleBoatsSounds;
+import com.cruzer.simpleboats.registry.SimpleBoatsEntities;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -205,5 +206,21 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
         propDirYaw += (targetYaw - propDirYaw) * ease;
 
         return propDirYaw;
+    }
+
+    /**
+     * Creates the sub-hitbox part entities for the motorboat.
+     *
+     * @return the array of motorboat part entities
+     */
+    @Override
+    protected BoatPartEntity[] createParts() {
+        BoatPartEntity bow = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        bow.setRelativeDetails(0.0f, 0.0f, 1.8f, 1.2f, 0.6f);
+
+        BoatPartEntity stern = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        stern.setRelativeDetails(0.0f, 0.0f, -1.8f, 1.2f, 0.6f);
+
+        return new BoatPartEntity[]{bow, stern};
     }
 }
