@@ -5,6 +5,7 @@ import com.cruzer.simpleboats.SimpleBoatsPlatform;
 import com.cruzer.simpleboats.SimpleBoatsClient;
 import com.cruzer.simpleboats.config.SimpleBoatsConfigManagerServer;
 import com.cruzer.simpleboats.entity.vehicle.AbstractPoweredBoatEntity;
+import com.cruzer.simpleboats.entity.vehicle.BoatPartEntity;
 import com.cruzer.simpleboats.entity.vehicle.MotorboatEntity;
 import com.cruzer.simpleboats.entity.vehicle.SailboatEntity;
 import com.cruzer.simpleboats.item.MotorboatItem;
@@ -103,6 +104,14 @@ public class SimpleBoatsNeoForge {
         SimpleBoatsItems.BOAT_PROPELLER = ITEMS.register("boat_propeller", () -> new Item(itemProperties("boat_propeller")));
         SimpleBoatsItems.OUTBOARD_MOTOR = ITEMS.register("outboard_motor", () -> new Item(itemProperties("outboard_motor")));
         SimpleBoatsItems.BOAT_SAIL = ITEMS.register("boat_sail", () -> new Item(itemProperties("boat_sail")));
+
+        DeferredHolder<EntityType<?>, EntityType<BoatPartEntity>> bpType = ENTITIES.register("boat_part", (key) ->
+                EntityType.Builder.of(BoatPartEntity::new, MobCategory.MISC)
+                        .sized(1.0f, 1.0f)
+                        .clientTrackingRange(80)
+                        .build(ResourceKey.create(Registries.ENTITY_TYPE, key))
+        );
+        SimpleBoatsEntities.BOAT_PART_TYPE = bpType::get;
 
         for (SimpleBoatsTypes type : SimpleBoatsTypes.values()) {
             String name = type.getName();

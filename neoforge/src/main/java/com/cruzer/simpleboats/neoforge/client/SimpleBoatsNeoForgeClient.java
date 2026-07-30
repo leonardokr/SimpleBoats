@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -46,6 +47,8 @@ public class SimpleBoatsNeoForgeClient {
     }
 
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(SimpleBoatsEntities.BOAT_PART_TYPE.get(), NoopRenderer::new);
+
         for (SimpleBoatsTypes type : SimpleBoatsTypes.values()) {
             EntityType<?> mbEntityType = SimpleBoatsEntities.MOTORBOAT_TYPES.get(type).get();
             EntityType<?> sbEntityType = SimpleBoatsEntities.SAILBOAT_TYPES.get(type).get();

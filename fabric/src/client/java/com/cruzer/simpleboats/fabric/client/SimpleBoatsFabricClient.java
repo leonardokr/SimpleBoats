@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -46,6 +47,11 @@ public class SimpleBoatsFabricClient implements ClientModInitializer {
                         entry.layer(),
                         () -> entry.provider().get()
                 )
+        );
+
+        EntityRenderers.register(
+                SimpleBoatsEntities.BOAT_PART_TYPE.get(),
+                NoopRenderer::new
         );
 
         // Register boats entity renderers for all wood variants

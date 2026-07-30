@@ -4,6 +4,7 @@ import com.cruzer.simpleboats.SimpleBoats;
 import com.cruzer.simpleboats.SimpleBoatsPlatform;
 import com.cruzer.simpleboats.config.SimpleBoatsConfigManagerServer;
 import com.cruzer.simpleboats.entity.vehicle.AbstractPoweredBoatEntity;
+import com.cruzer.simpleboats.entity.vehicle.BoatPartEntity;
 import com.cruzer.simpleboats.entity.vehicle.MotorboatEntity;
 import com.cruzer.simpleboats.entity.vehicle.SailboatEntity;
 import com.cruzer.simpleboats.item.MotorboatItem;
@@ -87,6 +88,16 @@ public class SimpleBoatsFabric implements ModInitializer {
         addToItemGroup(SimpleBoatsItems.BOAT_PROPELLER.get(), CreativeModeTabs.INGREDIENTS);
         addToItemGroup(SimpleBoatsItems.OUTBOARD_MOTOR.get(), CreativeModeTabs.INGREDIENTS);
         addToItemGroup(SimpleBoatsItems.BOAT_SAIL.get(), CreativeModeTabs.INGREDIENTS);
+
+        // Boat Part
+        ResourceKey<EntityType<?>> bpKey = ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(SimpleBoats.MOD_ID, "boat_part"));
+        EntityType<BoatPartEntity> bpType = Registry.register(BuiltInRegistries.ENTITY_TYPE, bpKey,
+                EntityType.Builder.of(BoatPartEntity::new, MobCategory.MISC)
+                        .sized(1.0f, 1.0f)
+                        .clientTrackingRange(80)
+                        .build(bpKey)
+        );
+        SimpleBoatsEntities.BOAT_PART_TYPE = () -> bpType;
 
         // Motorboats & Sailboats
         for (SimpleBoatsTypes type : SimpleBoatsTypes.values()) {
