@@ -46,21 +46,21 @@ public final class BoatHitboxConfig {
 
     // Sailboat bow.
     public static final float SAILBOAT_BOW_CENTER_X = 0.0f;
-    public static final float SAILBOAT_BOW_CENTER_Y = 0.2f;
+    public static final float SAILBOAT_BOW_CENTER_Y = 0.3f;
     public static final float SAILBOAT_BOW_CENTER_Z = 3.5f;
     public static final float SAILBOAT_BOW_CENTER_WIDTH = 1.7f;
     public static final float SAILBOAT_BOW_CENTER_HEIGHT = 1.0f;
     public static final boolean SAILBOAT_BOW_CENTER_COLLIDABLE = true;
 
     public static final float SAILBOAT_BOW_MID_X = 0.0f;
-    public static final float SAILBOAT_BOW_MID_Y = 0.4f;
+    public static final float SAILBOAT_BOW_MID_Y = 0.5f;
     public static final float SAILBOAT_BOW_MID_Z = 5.0f;
     public static final float SAILBOAT_BOW_MID_WIDTH = 1.5f;
     public static final float SAILBOAT_BOW_MID_HEIGHT = 1.2f;
     public static final boolean SAILBOAT_BOW_MID_COLLIDABLE = true;
 
     public static final float SAILBOAT_BOW_TIP_X = 0.0f;
-    public static final float SAILBOAT_BOW_TIP_Y = 1.4f;
+    public static final float SAILBOAT_BOW_TIP_Y = 1.5f;
     public static final float SAILBOAT_BOW_TIP_Z = 6.0f;
     public static final float SAILBOAT_BOW_TIP_WIDTH = 0.6f;
     public static final float SAILBOAT_BOW_TIP_HEIGHT = 1.0f;
@@ -68,21 +68,21 @@ public final class BoatHitboxConfig {
 
     // Sailboat stern.
     public static final float SAILBOAT_STERN_CENTER_X = 0.0f;
-    public static final float SAILBOAT_STERN_CENTER_Y = 0.2f;
+    public static final float SAILBOAT_STERN_CENTER_Y = 0.3f;
     public static final float SAILBOAT_STERN_CENTER_Z = -3.5f;
     public static final float SAILBOAT_STERN_CENTER_WIDTH = 1.8f;
     public static final float SAILBOAT_STERN_CENTER_HEIGHT = 1.0f;
     public static final boolean SAILBOAT_STERN_CENTER_COLLIDABLE = true;
 
     public static final float SAILBOAT_STERN_MID_X = 0.0f;
-    public static final float SAILBOAT_STERN_MID_Y = 0.4f;
+    public static final float SAILBOAT_STERN_MID_Y = 0.5f;
     public static final float SAILBOAT_STERN_MID_Z = -5.0f;
     public static final float SAILBOAT_STERN_MID_WIDTH = 1.5f;
     public static final float SAILBOAT_STERN_MID_HEIGHT = 1.2f;
     public static final boolean SAILBOAT_STERN_MID_COLLIDABLE = true;
 
     public static final float SAILBOAT_STERN_TIP_X = 0.0f;
-    public static final float SAILBOAT_STERN_TIP_Y = 1.4f;
+    public static final float SAILBOAT_STERN_TIP_Y = 1.5f;
     public static final float SAILBOAT_STERN_TIP_Z = -6.0f;
     public static final float SAILBOAT_STERN_TIP_WIDTH = 0.6f;
     public static final float SAILBOAT_STERN_TIP_HEIGHT = 1.0f;
@@ -108,21 +108,21 @@ public final class BoatHitboxConfig {
 
     // Motorboat bow.
     public static final float MOTORBOAT_BOW_CENTER_X = 0.0f;
-    public static final float MOTORBOAT_BOW_CENTER_Y = 0.2f;
+    public static final float MOTORBOAT_BOW_CENTER_Y = 0.3f;
     public static final float MOTORBOAT_BOW_CENTER_Z = 3.5f;
     public static final float MOTORBOAT_BOW_CENTER_WIDTH = 1.7f;
     public static final float MOTORBOAT_BOW_CENTER_HEIGHT = 1.0f;
     public static final boolean MOTORBOAT_BOW_CENTER_COLLIDABLE = true;
 
     public static final float MOTORBOAT_BOW_MID_X = 0.0f;
-    public static final float MOTORBOAT_BOW_MID_Y = 0.4f;
+    public static final float MOTORBOAT_BOW_MID_Y = 0.5f;
     public static final float MOTORBOAT_BOW_MID_Z = 5.0f;
     public static final float MOTORBOAT_BOW_MID_WIDTH = 1.5f;
     public static final float MOTORBOAT_BOW_MID_HEIGHT = 1.2f;
     public static final boolean MOTORBOAT_BOW_MID_COLLIDABLE = true;
 
     public static final float MOTORBOAT_BOW_TIP_X = 0.0f;
-    public static final float MOTORBOAT_BOW_TIP_Y = 1.4f;
+    public static final float MOTORBOAT_BOW_TIP_Y = 1.5f;
     public static final float MOTORBOAT_BOW_TIP_Z = 6.0f;
     public static final float MOTORBOAT_BOW_TIP_WIDTH = 0.6f;
     public static final float MOTORBOAT_BOW_TIP_HEIGHT = 1.0f;
@@ -130,21 +130,21 @@ public final class BoatHitboxConfig {
 
     // Motorboat stern.
     public static final float MOTORBOAT_STERN_CENTER_X = 0.0f;
-    public static final float MOTORBOAT_STERN_CENTER_Y = 0.2f;
+    public static final float MOTORBOAT_STERN_CENTER_Y = 0.3f;
     public static final float MOTORBOAT_STERN_CENTER_Z = -3.5f;
     public static final float MOTORBOAT_STERN_CENTER_WIDTH = 1.8f;
     public static final float MOTORBOAT_STERN_CENTER_HEIGHT = 1.0f;
     public static final boolean MOTORBOAT_STERN_CENTER_COLLIDABLE = true;
 
     public static final float MOTORBOAT_STERN_MID_X = 0.0f;
-    public static final float MOTORBOAT_STERN_MID_Y = 0.4f;
+    public static final float MOTORBOAT_STERN_MID_Y = 0.5f;
     public static final float MOTORBOAT_STERN_MID_Z = -5.0f;
     public static final float MOTORBOAT_STERN_MID_WIDTH = 1.5f;
     public static final float MOTORBOAT_STERN_MID_HEIGHT = 1.2f;
     public static final boolean MOTORBOAT_STERN_MID_COLLIDABLE = true;
 
     public static final float MOTORBOAT_STERN_TIP_X = 0.0f;
-    public static final float MOTORBOAT_STERN_TIP_Y = 1.4f;
+    public static final float MOTORBOAT_STERN_TIP_Y = 1.5f;
     public static final float MOTORBOAT_STERN_TIP_Z = -6.0f;
     public static final float MOTORBOAT_STERN_TIP_WIDTH = 0.6f;
     public static final float MOTORBOAT_STERN_TIP_HEIGHT = 1.0f;
