@@ -13,6 +13,9 @@ import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.AABB;
+import java.util.List;
 import java.util.function.Supplier;
 
 public abstract class AbstractPoweredBoatEntity extends Boat
@@ -181,6 +184,8 @@ public abstract class AbstractPoweredBoatEntity extends Boat
         if (!this.level().isClientSide() && !partsInitialized) {
             initializeParts();
             partsInitialized = true;
+        } else if (this.level().isClientSide() && this.parts.length < getExpectedPartsCount()) {
+            findPartsOnClient();
         }
 
         boolean canUpdateMovement = this.isLocalInstanceAuthoritative();
@@ -211,6 +216,56 @@ public abstract class AbstractPoweredBoatEntity extends Boat
         }
 
         super.tick();
+
+        for (BoatPartEntity part : parts) {
+            if (part != null) {
+                part.updatePartPosition();
+            }
+        }
+
+        // Push out of walls to prevent clipping/entering solid blocks during movement or rotation
+        if (this.level() != null && (!this.level().isClientSide() || this.isLocalInstanceAuthoritative())) {
+            Vec3 totalPush = Vec3.ZERO;
+            for (HullCollisionPart part : getHullCollisionParts()) {
+                AABB box = getCollisionBox(part);
+                for (net.minecraft.world.phys.shapes.VoxelShape shape : this.level().getBlockCollisions(this, box)) {
+                    if (shape.isEmpty()) continue;
+                    for (AABB blockBox : shape.toAabbs()) {
+                        if (!box.intersects(blockBox)) continue;
+
+                        double pushX = 0;
+                        if (box.getCenter().x > blockBox.getCenter().x) {
+                            pushX = blockBox.maxX - box.minX;
+                        } else {
+                            pushX = blockBox.minX - box.maxX;
+                        }
+
+                        double pushZ = 0;
+                        if (box.getCenter().z > blockBox.getCenter().z) {
+                            pushZ = blockBox.maxZ - box.minZ;
+                        } else {
+                            pushZ = blockBox.minZ - box.maxZ;
+                        }
+
+                        if (Math.abs(pushX) < Math.abs(pushZ)) {
+                            totalPush = totalPush.add(pushX, 0, 0);
+                            box = box.move(pushX, 0, 0);
+                        } else {
+                            totalPush = totalPush.add(0, 0, pushZ);
+                            box = box.move(0, 0, pushZ);
+                        }
+                    }
+                }
+            }
+            if (totalPush.lengthSqr() > 0.0001) {
+                this.setPos(this.getX() + totalPush.x, this.getY() + totalPush.y, this.getZ() + totalPush.z);
+                for (BoatPartEntity part : parts) {
+                    if (part != null) {
+                        part.updatePartPosition();
+                    }
+                }
+            }
+        }
     }
 
     protected void resetPower()
@@ -227,6 +282,7 @@ public abstract class AbstractPoweredBoatEntity extends Boat
     protected abstract float getPowerThrust();
     protected abstract float getMinPowerLevel();
     protected abstract int getPoweredBoatMaxPax();
+    protected abstract int getExpectedPartsCount();
 
     /**
      * Initializes the sub-hitbox part entities.
@@ -235,7 +291,24 @@ public abstract class AbstractPoweredBoatEntity extends Boat
         parts = createParts();
         for (BoatPartEntity part : parts) {
             part.setParent(this);
+            part.setPos(this.getX(), this.getY(), this.getZ());
             this.level().addFreshEntity(part);
+            part.syncRelativeDetails();
+        }
+    }
+
+    private void findPartsOnClient() {
+        java.util.List<BoatPartEntity> foundParts = new java.util.ArrayList<>();
+        AABB searchBox = this.getBoundingBox().inflate(12.0);
+        for (Entity entity : this.level().getEntities(this, searchBox)) {
+            if (entity instanceof BoatPartEntity part) {
+                if (part.getParent() == this) {
+                    foundParts.add(part);
+                }
+            }
+        }
+        if (!foundParts.isEmpty()) {
+            this.parts = foundParts.toArray(new BoatPartEntity[0]);
         }
     }
 
@@ -259,5 +332,47 @@ public abstract class AbstractPoweredBoatEntity extends Boat
         for (BoatPartEntity part : parts) {
             part.discard();
         }
+    }
+
+    @Override
+    public void move(MoverType moverType, Vec3 movement) {
+        Vec3 resolvedMovement = movement;
+        for (HullCollisionPart part : getHullCollisionParts()) {
+            resolvedMovement = Entity.collideBoundingBox(
+                    this,
+                    resolvedMovement,
+                    getCollisionBox(part),
+                    this.level(),
+                    List.of()
+            );
+        }
+
+        super.move(moverType, resolvedMovement);
+        for (BoatPartEntity part : parts) {
+            if (part != null) {
+                part.updatePartPosition();
+            }
+        }
+    }
+
+    protected abstract List<HullCollisionPart> getHullCollisionParts();
+
+    protected record HullCollisionPart(float x, float y, float z, float width, float height) {
+    }
+
+    private AABB getCollisionBox(HullCollisionPart part) {
+        float yawRad = this.getYRot() * ((float) Math.PI / 180F);
+        double worldX = this.getX() + part.x() * Math.cos(yawRad) - part.z() * Math.sin(yawRad);
+        double worldZ = this.getZ() + part.x() * Math.sin(yawRad) + part.z() * Math.cos(yawRad);
+        double halfWidth = part.width() / 2.0;
+
+        return new AABB(
+                worldX - halfWidth,
+                this.getY() + part.y(),
+                worldZ - halfWidth,
+                worldX + halfWidth,
+                this.getY() + part.y() + part.height(),
+                worldZ + halfWidth
+        );
     }
 }

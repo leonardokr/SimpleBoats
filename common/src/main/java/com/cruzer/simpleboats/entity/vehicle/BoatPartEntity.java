@@ -12,6 +12,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -125,6 +126,18 @@ public class BoatPartEntity extends Entity {
     }
 
     /**
+     * Marks the current part state dirty so it is sent to clients after spawning.
+     */
+    public void syncRelativeDetails() {
+        this.entityData.set(RELATIVE_X, this.entityData.get(RELATIVE_X), true);
+        this.entityData.set(RELATIVE_Y, this.entityData.get(RELATIVE_Y), true);
+        this.entityData.set(RELATIVE_Z, this.entityData.get(RELATIVE_Z), true);
+        this.entityData.set(PART_WIDTH, this.entityData.get(PART_WIDTH), true);
+        this.entityData.set(PART_HEIGHT, this.entityData.get(PART_HEIGHT), true);
+        this.entityData.set(IS_COLLIDABLE, this.entityData.get(IS_COLLIDABLE), true);
+    }
+
+    /**
      * Retrieves the dimensions of this entity for the given pose.
      *
      * @param pose the entity pose
@@ -141,7 +154,7 @@ public class BoatPartEntity extends Entity {
      * @param parent the parent entity
      */
     public void setParent(Entity parent) {
-        this.entityData.set(PARENT_ID, parent.getId());
+        this.entityData.set(PARENT_ID, parent.getId(), true);
     }
 
     /**
@@ -162,6 +175,9 @@ public class BoatPartEntity extends Entity {
      */
     @Override
     public boolean canBeCollidedWith(Entity entity) {
+        Entity parent = getParent();
+        if (parent == null) return false;
+        if (entity == parent || parent.hasPassenger(entity)) return false;
         return this.entityData.get(IS_COLLIDABLE);
     }
 
@@ -173,7 +189,38 @@ public class BoatPartEntity extends Entity {
      */
     @Override
     public boolean canCollideWith(Entity entity) {
+        Entity parent = getParent();
+        if (parent == null) return false;
+        if (entity == parent || parent.hasPassenger(entity)) return false;
         return this.entityData.get(IS_COLLIDABLE);
+    }
+
+    public boolean isPartCollidable() {
+        return this.entityData.get(IS_COLLIDABLE);
+    }
+
+    /**
+     * Returns this part's world-space box for the parent's current position and rotation.
+     */
+    public AABB getBoundingBoxAtParent(Entity parent) {
+        float yawRad = parent.getYRot() * ((float) Math.PI / 180F);
+        double localX = this.entityData.get(RELATIVE_X);
+        double localY = this.entityData.get(RELATIVE_Y);
+        double localZ = this.entityData.get(RELATIVE_Z);
+        double worldX = parent.getX() + localX * Math.cos(yawRad) - localZ * Math.sin(yawRad);
+        double worldZ = parent.getZ() + localX * Math.sin(yawRad) + localZ * Math.cos(yawRad);
+        float width = this.entityData.get(PART_WIDTH);
+        float height = this.entityData.get(PART_HEIGHT);
+        double halfWidth = width / 2.0;
+
+        return new AABB(
+                worldX - halfWidth,
+                parent.getY() + localY,
+                worldZ - halfWidth,
+                worldX + halfWidth,
+                parent.getY() + localY + height,
+                worldZ + halfWidth
+        );
     }
 
     /**
@@ -244,18 +291,9 @@ public class BoatPartEntity extends Entity {
         return parent != null ? parent.interact(player, hand, vec) : InteractionResult.PASS;
     }
 
-    /**
-     * Ticks this entity, updating its position relative to its parent.
-     */
-    @Override
-    public void tick() {
-        super.tick();
-
+    public void updatePartPosition() {
         Entity parent = getParent();
         if (parent == null || parent.isRemoved()) {
-            if (!this.level().isClientSide()) {
-                this.discard();
-            }
             return;
         }
 
@@ -268,5 +306,24 @@ public class BoatPartEntity extends Entity {
         double worldZ = localX * Math.sin(yawRad) + localZ * Math.cos(yawRad);
 
         this.setPos(parent.getX() + worldX, parent.getY() + localY, parent.getZ() + worldZ);
+    }
+
+    /**
+     * Ticks this entity, updating its position relative to its parent.
+     */
+    @Override
+    public void tick() {
+        super.tick();
+
+        Entity parent = getParent();
+
+        if (parent == null || parent.isRemoved()) {
+            if (!this.level().isClientSide()) {
+                this.discard();
+            }
+            return;
+        }
+
+        updatePartPosition();
     }
 }

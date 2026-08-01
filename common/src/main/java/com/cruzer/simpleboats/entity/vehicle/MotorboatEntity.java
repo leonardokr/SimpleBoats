@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import java.util.function.Supplier;
+import java.util.List;
 
 public class MotorboatEntity extends AbstractPoweredBoatEntity
 {
@@ -47,6 +48,11 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
     protected int getPoweredBoatMaxPax()
     {
         return MAX_PAX;
+    }
+
+    @Override
+    protected int getExpectedPartsCount() {
+        return 8;
     }
 
     @Override
@@ -208,6 +214,20 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
         return propDirYaw;
     }
 
+    @Override
+    protected List<HullCollisionPart> getHullCollisionParts() {
+        return List.of(
+                new HullCollisionPart(BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_X, BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_Y, BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_Z, BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_WIDTH, BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_HEIGHT),
+                new HullCollisionPart(BoatHitboxConfig.MOTORBOAT_MAIN_REAR_X, BoatHitboxConfig.MOTORBOAT_MAIN_REAR_Y, BoatHitboxConfig.MOTORBOAT_MAIN_REAR_Z, BoatHitboxConfig.MOTORBOAT_MAIN_REAR_WIDTH, BoatHitboxConfig.MOTORBOAT_MAIN_REAR_HEIGHT),
+                new HullCollisionPart(BoatHitboxConfig.MOTORBOAT_BOW_CENTER_X, BoatHitboxConfig.MOTORBOAT_BOW_CENTER_Y, BoatHitboxConfig.MOTORBOAT_BOW_CENTER_Z, BoatHitboxConfig.MOTORBOAT_BOW_CENTER_WIDTH, BoatHitboxConfig.MOTORBOAT_BOW_CENTER_HEIGHT),
+                new HullCollisionPart(BoatHitboxConfig.MOTORBOAT_BOW_MID_X, BoatHitboxConfig.MOTORBOAT_BOW_MID_Y, BoatHitboxConfig.MOTORBOAT_BOW_MID_Z, BoatHitboxConfig.MOTORBOAT_BOW_MID_WIDTH, BoatHitboxConfig.MOTORBOAT_BOW_MID_HEIGHT),
+                new HullCollisionPart(BoatHitboxConfig.MOTORBOAT_BOW_TIP_X, BoatHitboxConfig.MOTORBOAT_BOW_TIP_Y, BoatHitboxConfig.MOTORBOAT_BOW_TIP_Z, BoatHitboxConfig.MOTORBOAT_BOW_TIP_WIDTH, BoatHitboxConfig.MOTORBOAT_BOW_TIP_HEIGHT),
+                new HullCollisionPart(BoatHitboxConfig.MOTORBOAT_STERN_CENTER_X, BoatHitboxConfig.MOTORBOAT_STERN_CENTER_Y, BoatHitboxConfig.MOTORBOAT_STERN_CENTER_Z, BoatHitboxConfig.MOTORBOAT_STERN_CENTER_WIDTH, BoatHitboxConfig.MOTORBOAT_STERN_CENTER_HEIGHT),
+                new HullCollisionPart(BoatHitboxConfig.MOTORBOAT_STERN_MID_X, BoatHitboxConfig.MOTORBOAT_STERN_MID_Y, BoatHitboxConfig.MOTORBOAT_STERN_MID_Z, BoatHitboxConfig.MOTORBOAT_STERN_MID_WIDTH, BoatHitboxConfig.MOTORBOAT_STERN_MID_HEIGHT),
+                new HullCollisionPart(BoatHitboxConfig.MOTORBOAT_STERN_TIP_X, BoatHitboxConfig.MOTORBOAT_STERN_TIP_Y, BoatHitboxConfig.MOTORBOAT_STERN_TIP_Z, BoatHitboxConfig.MOTORBOAT_STERN_TIP_WIDTH, BoatHitboxConfig.MOTORBOAT_STERN_TIP_HEIGHT)
+        );
+    }
+
     /**
      * Creates the sub-hitbox part entities for the motorboat.
      *
@@ -215,26 +235,86 @@ public class MotorboatEntity extends AbstractPoweredBoatEntity
      */
     @Override
     protected BoatPartEntity[] createParts() {
-        BoatPartEntity bow = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
-        bow.setRelativeDetails(
-                BoatHitboxConfig.MOTORBOAT_BOW_X,
-                BoatHitboxConfig.MOTORBOAT_BOW_Y,
-                BoatHitboxConfig.MOTORBOAT_BOW_Z,
-                BoatHitboxConfig.MOTORBOAT_BOW_WIDTH,
-                BoatHitboxConfig.MOTORBOAT_BOW_HEIGHT,
-                BoatHitboxConfig.MOTORBOAT_BOW_COLLIDABLE
+        BoatPartEntity mainFront = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        mainFront.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_X,
+                BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_Y,
+                BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_Z,
+                BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_MAIN_FRONT_COLLIDABLE
         );
 
-        BoatPartEntity stern = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
-        stern.setRelativeDetails(
-                BoatHitboxConfig.MOTORBOAT_STERN_X,
-                BoatHitboxConfig.MOTORBOAT_STERN_Y,
-                BoatHitboxConfig.MOTORBOAT_STERN_Z,
-                BoatHitboxConfig.MOTORBOAT_STERN_WIDTH,
-                BoatHitboxConfig.MOTORBOAT_STERN_HEIGHT,
-                BoatHitboxConfig.MOTORBOAT_STERN_COLLIDABLE
+        BoatPartEntity mainRear = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        mainRear.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_MAIN_REAR_X,
+                BoatHitboxConfig.MOTORBOAT_MAIN_REAR_Y,
+                BoatHitboxConfig.MOTORBOAT_MAIN_REAR_Z,
+                BoatHitboxConfig.MOTORBOAT_MAIN_REAR_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_MAIN_REAR_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_MAIN_REAR_COLLIDABLE
         );
 
-        return new BoatPartEntity[]{bow, stern};
+        BoatPartEntity bowCenter = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        bowCenter.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_BOW_CENTER_X,
+                BoatHitboxConfig.MOTORBOAT_BOW_CENTER_Y,
+                BoatHitboxConfig.MOTORBOAT_BOW_CENTER_Z,
+                BoatHitboxConfig.MOTORBOAT_BOW_CENTER_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_BOW_CENTER_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_BOW_CENTER_COLLIDABLE
+        );
+
+        BoatPartEntity bowMid = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        bowMid.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_BOW_MID_X,
+                BoatHitboxConfig.MOTORBOAT_BOW_MID_Y,
+                BoatHitboxConfig.MOTORBOAT_BOW_MID_Z,
+                BoatHitboxConfig.MOTORBOAT_BOW_MID_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_BOW_MID_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_BOW_MID_COLLIDABLE
+        );
+
+        BoatPartEntity bowTip = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        bowTip.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_BOW_TIP_X,
+                BoatHitboxConfig.MOTORBOAT_BOW_TIP_Y,
+                BoatHitboxConfig.MOTORBOAT_BOW_TIP_Z,
+                BoatHitboxConfig.MOTORBOAT_BOW_TIP_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_BOW_TIP_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_BOW_TIP_COLLIDABLE
+        );
+
+        BoatPartEntity sternCenter = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        sternCenter.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_STERN_CENTER_X,
+                BoatHitboxConfig.MOTORBOAT_STERN_CENTER_Y,
+                BoatHitboxConfig.MOTORBOAT_STERN_CENTER_Z,
+                BoatHitboxConfig.MOTORBOAT_STERN_CENTER_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_STERN_CENTER_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_STERN_CENTER_COLLIDABLE
+        );
+
+        BoatPartEntity sternMid = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        sternMid.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_STERN_MID_X,
+                BoatHitboxConfig.MOTORBOAT_STERN_MID_Y,
+                BoatHitboxConfig.MOTORBOAT_STERN_MID_Z,
+                BoatHitboxConfig.MOTORBOAT_STERN_MID_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_STERN_MID_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_STERN_MID_COLLIDABLE
+        );
+
+        BoatPartEntity sternTip = new BoatPartEntity(SimpleBoatsEntities.BOAT_PART_TYPE.get(), this.level());
+        sternTip.setRelativeDetails(
+                BoatHitboxConfig.MOTORBOAT_STERN_TIP_X,
+                BoatHitboxConfig.MOTORBOAT_STERN_TIP_Y,
+                BoatHitboxConfig.MOTORBOAT_STERN_TIP_Z,
+                BoatHitboxConfig.MOTORBOAT_STERN_TIP_WIDTH,
+                BoatHitboxConfig.MOTORBOAT_STERN_TIP_HEIGHT,
+                BoatHitboxConfig.MOTORBOAT_STERN_TIP_COLLIDABLE
+        );
+
+        return new BoatPartEntity[]{mainFront, mainRear, bowCenter, bowMid, bowTip, sternCenter, sternMid, sternTip};
     }
 }

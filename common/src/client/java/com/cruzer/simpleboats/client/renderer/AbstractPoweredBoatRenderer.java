@@ -47,8 +47,8 @@ public abstract class AbstractPoweredBoatRenderer<
     @Override
     protected AABB getBoundingBoxForCulling(E entity)
     {
-        return entity.getBoundingBox().expandTowards(
-                3.0, 5.0, 3.0
+        return entity.getBoundingBox().inflate(
+                7.0, 3.0, 7.0
         );
     }
 
