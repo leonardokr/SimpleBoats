@@ -223,6 +223,38 @@ public abstract class AbstractPoweredBoatEntity extends Boat
             }
         }
 
+        // Auto-climb / vault logic for players in water trying to climb onto the boat
+        if (this.level() != null) {
+            for (Player player : this.level().players()) {
+                if (player.isInWater() && player.getDeltaMovement().y > 0.03) {
+                    AABB playerBox = player.getBoundingBox();
+                    boolean nearBoat = false;
+
+                    if (this.getBoundingBox().inflate(0.5).intersects(playerBox)) {
+                        nearBoat = true;
+                    } else {
+                        for (BoatPartEntity part : parts) {
+                            if (part != null && part.getBoundingBox().inflate(0.5).intersects(playerBox)) {
+                                nearBoat = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (nearBoat) {
+                        double deckY = this.getY() + 0.8;
+                        if (player.getY() >= this.getY() - 1.2 && player.getY() < deckY) {
+                            Vec3 vel = player.getDeltaMovement();
+                            if (vel.y < 0.25) {
+                                player.setDeltaMovement(vel.x, 0.35, vel.z);
+                                player.hurtMarked = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Push out of walls to prevent clipping/entering solid blocks during movement or rotation
         if (this.level() != null && (!this.level().isClientSide() || this.isLocalInstanceAuthoritative())) {
             Vec3 totalPush = Vec3.ZERO;
